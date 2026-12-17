@@ -34,7 +34,7 @@
         html += '<p class="fine ' + rare.c + '">' + MY.esc(rare.l) + '</p>';
         html += '<p class="lead">' + (pd.hunger < 25 ? '我好饿呀...' : '牧橒加油！') + '</p>';
         html += meter('饱食', pd.hunger, '#ffb74d');
-        html += meter('心情', pd.happiness, '#ff7ac8');
+        html += meter('心情', pd.happiness, '#b8432f');
         html += meter('经验', Math.min(100, pd.exp / MY.expNeed(pd.level) * 100), '#5ee0a0', pd.exp + '/' + MY.expNeed(pd.level));
         html += '<div class="row2">';
         html += '<button type="button" class="btn-main" data-act="feed">喂食 · 10阳光</button>';

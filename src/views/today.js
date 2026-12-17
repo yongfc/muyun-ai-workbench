@@ -1,4 +1,4 @@
-/* 今日：人生设计师的工作室控制台。作品墙是主体。 */
+/* 今日：文武课桌。清单在中间，课表在旁边。 */
 (function (MY) {
   'use strict';
 
@@ -47,22 +47,18 @@
   function reviewDue(now) {
     return now.getDay() === 6 && now.getHours() >= 18;
   }
-  function focusLine(now) {
+  function focusLine() {
     var tasks = MY.taskMap();
     var feast = MY.feastList();
-    var classes = MY.todayClasses(now);
-    var current = null;
-    classes.list.forEach(function (row) { if (row.state === 'now') current = row; });
-    if (current && current.subject) return '现在是第 ' + current.n + ' 节 · ' + current.subject;
     var undone = feast.filter(function (id) { return !tasks[id]; });
     if (undone.length) {
       var t = MY.taskById(undone[0]);
-      return t ? '先完成「' + t.name + '」' : '先把进行中的作品做完';
+      return t ? '先完成「' + t.name + '」' : '先把进行中的这件事做完';
     }
     var doneN = MY.ALL_TASKS.filter(function (t) { return !!tasks[t.id]; }).length;
-    if (!feast.length && !doneN) return '先决定今天要完成哪几件作品';
-    if (doneN >= MY.ALL_TASKS.length) return '今天的作品都完成了';
-    return '接着把剩下的作品做完';
+    if (!feast.length && !doneN) return '先看看今天要练什么、学什么';
+    if (doneN >= MY.ALL_TASKS.length) return '今天清单上的事都做完了';
+    return '接着把剩下的做完';
   }
   function nextLabel() {
     var tasks = MY.taskMap();
@@ -78,17 +74,6 @@
     var date = document.getElementById('studio-date');
     if (clock) clock.textContent = clockText(now);
     if (date) date.textContent = dateText(now);
-    var curMin = now.getHours() * 60 + now.getMinutes();
-    var rows = document.querySelectorAll('.period');
-    Array.prototype.forEach.call(rows, function (row) {
-      var start = +row.getAttribute('data-start');
-      var end = +row.getAttribute('data-end');
-      var state = curMin >= end ? 'past' : (curMin >= start ? 'now' : 'later');
-      row.classList.toggle('past', state === 'past');
-      row.classList.toggle('now', state === 'now');
-      var mark = row.querySelector('.period-mark');
-      if (mark) mark.textContent = state === 'now' ? '正在上' : (state === 'past' ? '已过' : '');
-    });
   }
 
   MY.views = MY.views || {};
@@ -122,59 +107,39 @@
       html += '<section class="studio-id">';
       html += '<div class="studio-when"><b id="studio-clock">' + clockText(now) + '</b><span id="studio-date">' + dateText(now) + '</span></div>';
       html += '<p class="studio-who">我是陈牧橒，人生设计师。</p>';
-      html += '<p class="studio-focus">' + MY.esc(focusLine(now)) + '</p>';
+      html += '<p class="studio-focus">' + MY.esc(focusLine()) + '</p>';
       html += '<div class="studio-stats"><span><b>' + MY.coins() + '</b>阳光</span><span><b>' + (MY.state.streak || 1) + '</b>天连续</span></div>';
       html += yuanliBox();
       html += heroCard();
       html += '</section>';
 
-      html += '<section class="wall" aria-label="今日作品墙">';
+      html += '<section class="wall" aria-label="今天的练习和功课">';
       MY.ALL_TASKS.forEach(function (t) {
         var done = !!tasks[t.id];
         var doing = !done && feast.indexOf(t.id) >= 0;
         var cls = done ? 'done' : (doing ? 'doing' : 'todo');
-        var label = done ? '已完成' : (doing ? '进行中' : '未点');
+        var label = done ? '已完成' : (doing ? '进行中' : '还没做');
         html += '<div class="work ' + cls + '"><b>' + MY.esc(t.name) + '</b><small>' + label + '</small></div>';
       });
       html += '</section>';
 
       html += '<aside class="studio-side">';
       html += '<section class="side-card schedule">';
-      html += '<div class="kicker">' + WEEK[classes.day] + '课表</div>';
+      html += '<div class="kicker">' + WEEK[classes.day] + (classes.className ? ' · ' + MY.esc(classes.className) : '') + '</div>';
       if (!classes.inSchool) {
         html += '<p class="side-empty">今天没有校内课。</p>';
       } else {
-        var nowIdx = -1;
-        var nextIdx = -1;
-        classes.list.forEach(function (row, i) {
-          if (row.state === 'now') nowIdx = i;
-          if (row.state === 'later' && nextIdx < 0) nextIdx = i;
+        classes.list.forEach(function (row) {
+          html += '<div class="period"><b>第' + row.n + '节</b><span>' + MY.esc(row.subject) + '</span></div>';
         });
-        if (nowIdx < 0 && nextIdx < 0 && classes.list.length) nowIdx = classes.list.length - 1;
-        var folded = 0;
-        classes.list.forEach(function (row, i) {
-          var start = row.start.split(':');
-          var end = row.end.split(':');
-          var smin = (+start[0]) * 60 + (+start[1]);
-          var emin = (+end[0]) * 60 + (+end[1]);
-          var show = i === nowIdx || i === nextIdx;
-          if (!show) folded += 1;
-          var fold = show ? '' : ' period-fold';
-          html += '<div class="period ' + row.state + fold + '" data-start="' + smin + '" data-end="' + emin + '">';
-          html += '<b>第' + row.n + '节</b><span>' + MY.esc(row.subject) + '</span>';
-          html += '<em>' + row.start + '–' + row.end + '</em>';
-          html += '<i class="period-mark">' + (row.state === 'now' ? '正在上' : (row.state === 'past' ? '已过' : '')) + '</i>';
-          html += '</div>';
-        });
-        if (folded) html += '<p class="schedule-fold">窄屏先看正在上和下一节，其余 ' + folded + ' 节在宽屏展开。</p>';
       }
-      html += '<p class="schedule-note">' + MY.esc(classes.note) + '</p>';
+      if (classes.note) html += '<p class="schedule-note">' + MY.esc(classes.note) + '</p>';
       html += '</section>';
       html += '<section class="side-card mini">';
       html += '<p><b>晨读</b> ' + (gs.todayDone ? '今天已复习' : '今天先背《' + MY.esc(deckPoem ? deckPoem.title : '') + '》') + '</p>';
       html += '<p class="poem-bit">' + MY.esc(poem.lines[0] || '') + ' <span>—— ' + MY.esc(poem.title) + '</span></p>';
       html += '<p class="pet-bit">' + (pet ? MY.petSVG(pet.id, petLevel) : MY.petSVG('panda', 1));
-      html += '<span>' + (pet ? MY.esc(pet.name) + ' 在工作室' : '还没选工作室伙伴') + '</span></p>';
+      html += '<span>' + (pet ? MY.esc(pet.name) + ' 在旁边' : '还没选小伙伴') + '</span></p>';
       html += '</section>';
       if (reviewDue(now)) {
         html += '<section class="side-card review"><p>周六复盘到点了</p><button type="button" class="text-btn" data-act="open-review">去签字</button></section>';

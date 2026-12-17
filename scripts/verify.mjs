@@ -229,7 +229,20 @@ async function main() {
     };
   });
   check('tabs', home.tabs.join(',') === '今日,晨读,乐园,主线', home.tabs.join(','));
-  check('today copy', home.text.indexOf('人生设计师') >= 0 && home.text.indexOf('开始大餐') >= 0 && home.text.indexOf('示例课表') >= 0);
+  check('today copy', home.text.indexOf('人生设计师') >= 0 && home.text.indexOf('开始大餐') >= 0 && home.text.indexOf('四年级16班') >= 0 && home.text.indexOf('示例课表') < 0);
+  const table = await page.evaluate(function () {
+    function day(n) {
+      var d = new Date(2026, 11, 14 + n);
+      return window.MY.todayClasses(d).list.map(function (row) { return row.subject; });
+    }
+    return { mon: day(0), tue: day(1), wed: day(2), thu: day(3), fri: day(4), sun: window.MY.todayClasses(new Date(2026, 11, 13)).inSchool, placeholder: window.MY.TIMETABLE.placeholder };
+  });
+  check('timetable mon', table.mon.join('|') === '语文|数学|科学|劳动|道德与法治|体育与健康|班团队活动', table.mon.join('|'));
+  check('timetable tue', table.tue[2] === '地方课程(单)信息技术(双)' && table.tue[3] === '地方课程(单)信息技术(双)' && table.tue[6] === '整本书共读', table.tue.join('|'));
+  check('timetable wed', table.wed[2] === '语文（习作）' && table.wed[5] === '校本');
+  check('timetable thu', table.thu.join('|') === '语文|数学|英语|体育与健康|综合实践活动|音乐|大课间活动', table.thu.join('|'));
+  check('timetable fri', table.fri[6] === '大课间活动' && table.fri[4] === '美术');
+  check('timetable weekend', table.sun === false && table.placeholder === false);
   check('no feast tab', home.tabs.join('').indexOf('大餐') < 0);
   await fits(page, 'today');
 

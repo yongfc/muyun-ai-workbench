@@ -19,7 +19,7 @@
   };
 
   MY.YL_NAME = { life: '生命力', drive: '内驱力', learn: '学习力' };
-  MY.YL_COLOR = { life: '#52e0a8', drive: '#ff7ac8', learn: '#3ee6ff' };
+  MY.YL_COLOR = { life: '#2f7d4a', drive: '#b8432f', learn: '#2f5270' };
 
   MY.CHEER = [
     '没完成不代表失败，只代表今天先到这里。设计师也会改稿，改完更好看。',

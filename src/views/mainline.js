@@ -35,19 +35,19 @@
         var p = pt(i, s);
         d.push((i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1));
       }
-      return '<path d="' + d.join(' ') + ' Z" fill="none" stroke="rgba(62,230,255,.28)"/>';
+      return '<path d="' + d.join(' ') + ' Z" fill="none" stroke="rgba(47,82,112,.28)"/>';
     }).join('');
     var axes = '';
     for (var i = 0; i < n; i++) {
       var p = pt(i, 1);
-      axes += '<line x1="' + cx + '" y1="' + cy + '" x2="' + p[0].toFixed(1) + '" y2="' + p[1].toFixed(1) + '" stroke="rgba(167,139,250,.45)"/>';
+      axes += '<line x1="' + cx + '" y1="' + cy + '" x2="' + p[0].toFixed(1) + '" y2="' + p[1].toFixed(1) + '" stroke="rgba(184,67,47,.35)"/>';
     }
     var poly = vals.map(function (v, i) {
       var p = pt(i, v / 100);
       return p[0].toFixed(1) + ',' + p[1].toFixed(1);
     }).join(' ');
     return '<svg class="radar" viewBox="0 0 300 270" role="img" aria-label="能力雷达">' + rings + axes +
-      '<polygon points="' + poly + '" fill="rgba(62,230,255,.28)" stroke="#3ee6ff" stroke-width="2"/></svg>';
+      '<polygon points="' + poly + '" fill="rgba(184,67,47,.18)" stroke="#b8432f" stroke-width="2"/></svg>';
   }
 
   var view = {
