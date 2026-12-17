@@ -55,29 +55,27 @@
 
       html += '<label class="week-field">本周记下的点数<input id="weekPoints" type="number" min="0" step="1" value="' + pointsValue + '"' + (saved ? ' disabled' : '') + '></label>';
       html += '<p class="fine">上面这个数按本周每天新得的元力点加出来，可以改。计算器只帮忙算，不写进存档。</p>';
+      html += '</section>';
+
+      html += '<section class="card fund-board"><div class="kicker">基金累计</div><div class="fund-tiles">';
+      (MY.YUANLI_FUNDS || []).forEach(function (f) {
+        html += '<div><b>' + ((s.funds && s.funds[f.id]) || 0) + '</b><span>' + MY.esc(f.name) + '</span></div>';
+      });
+      html += '</div>';
       html += '<div class="fund-grid">';
       (MY.YUANLI_FUNDS || []).forEach(function (f) {
-        var bal = (s.funds && s.funds[f.id]) || 0;
         var shown = saved && rec.funds ? (rec.funds[f.id] || 0) : 0;
-        html += '<label>' + MY.esc(f.name) + '<small>累计 ' + bal + '</small><input data-fund="' + f.id + '" type="number" min="0" step="1" value="' + shown + '"' + (saved ? ' disabled' : '') + '></label>';
+        html += '<label>' + MY.esc(f.name) + '<input data-fund="' + f.id + '" type="number" min="0" step="1" value="' + shown + '"' + (saved ? ' disabled' : '') + '></label>';
       });
       html += '</div>';
       var leftText = saved
         ? ('这一周还剩 ' + (typeof rec.leftover === 'number' ? rec.leftover : 0) + ' 点没划进基金。')
-        : '还没分配。四个基金加起来不能超过本周点数，剩下的留在可兑换余额。';
+        : '还没分配。四个基金加起来不能超过本周记下的点数。';
       html += '<p class="week-left" id="weekLeft">' + leftText + '</p>';
-      html += '<p class="fine">现在可兑换余额 ' + (s.yuanliPoints || 0) + ' 点。</p>';
+      html += '<p class="fine">可兑换余额 ' + (s.yuanliPoints || 0) + ' 点。</p>';
       if (saved) html += '<p class="fine">这周已经记过，不会再扣一次。</p>';
       else html += '<button type="button" class="btn-main" data-act="week-save">家长确认，记入这一周</button>';
-      html += '</section>';
-
-      html += '<section class="card"><div class="kicker">基金累计</div><ul class="fund-bal">';
-      (MY.YUANLI_FUNDS || []).forEach(function (f) {
-        html += '<li><b>' + MY.esc(f.name) + '</b><span>' + ((s.funds && s.funds[f.id]) || 0) + ' 点</span></li>';
-      });
-      html += '</ul></section>';
-
-      html += '<section class="card"><div class="kicker">每周记录</div>';
+      html += '<div class="kicker">每周记录</div>';
       var list = s.weekSummaries || [];
       if (!list.length) html += '<p class="fine">还没有周总结。记下之后会出现在这里。</p>';
       list.forEach(function (w) {

@@ -61,7 +61,7 @@
       TABS.forEach(function (t) {
         html += '<button type="button" class="' + (view.tab === t[0] ? 'on' : '') + '" data-act="tab" data-tab="' + t[0] + '">' + t[1] + '</button>';
       });
-      html += '</div>';
+      html += '</div><div class="stage stage-' + this.tab + '">';
       if (this.tab === 'rules') html += rulesHtml();
       else if (this.tab === 'workflow') html += wfHtml();
       else if (this.tab === 'review') html += reviewHtml();
@@ -69,6 +69,7 @@
       else if (this.tab === 'log') html += logHtml();
       else if (this.tab === 'radar') html += radarHtml();
       else html += mainHtml();
+      html += '</div>';
       var soundOn = MY.state.system.sound !== false;
       html += '<button type="button" class="link-quiet" data-act="sound-toggle">' + (soundOn ? '音效：开' : '音效：关') + '</button>';
       return html;
@@ -81,11 +82,11 @@
     var total = (sys.yuanli.life || 0) + (sys.yuanli.drive || 0) + (sys.yuanli.learn || 0);
     var lv = 1 + Math.floor(total / 300);
     var pct = Math.min(100, Math.round((total % 300) / 300 * 100));
-    var html = '<section class="card">';
-    html += '<div class="kicker">我的主线 · 系统 ' + MY.esc(sys.version || 'v1.0') + '</div>';
+    var html = '<section class="card main-decl"><div class="kicker">我的主线 · 系统 ' + MY.esc(sys.version || 'v1.0') + '</div>';
     html += '<h1>' + MY.esc(ml.title || '人生设计师') + '</h1>';
     html += '<p class="decl">' + MY.nl(ml.declaration || MY.DECLARATION) + '</p>';
-    html += '<p class="fine">主线确立于 ' + MY.esc(ml.since || '') + '</p>';
+    html += '<p class="fine">主线确立于 ' + MY.esc(ml.since || '') + '</p></section>';
+    html += '<section class="card main-side">';
     ['life', 'drive', 'learn'].forEach(function (k) {
       html += '<div class="ml-bar"><span style="color:' + MY.YL_COLOR[k] + '">' + MY.YL_NAME[k] + '</span>';
       html += '<i><b style="width:' + Math.min(100, (sys.yuanli[k] || 0) / 3) + '%;background:' + MY.YL_COLOR[k] + '"></b></i>';
@@ -145,15 +146,15 @@
 
   function rulesHtml() {
     var rules = MY.state.system.rules || [];
-    var html = '<section class="card"><div class="kicker">我的军规</div>';
+    var html = '<section class="card rules-card"><div class="kicker">我的军规</div>';
     html += '<h1>有所为，有所不为</h1>';
-    html += '<p class="fine">前三条是陈咏拟的草稿，等牧橒口述后修订。军规是筛选器，选择就不费力。</p>';
+    html += '<p class="fine">前三条是陈咏拟的草稿，等牧橒口述后修订。军规是筛选器，选择就不费力。</p><div class="rules">';
     rules.forEach(function (r, i) {
       html += '<div class="rule"><span class="no">' + (i + 1) + '</span><span>' + MY.esc(r.text) + '</span>';
       html += r.draft ? '<em>待牧橒口述修订</em>' : '<em>' + MY.esc(r.by || '') + ' 定</em>';
       html += '<button type="button" class="x" data-act="rule-del" data-id="' + MY.esc(r.id) + '" aria-label="去掉这条">×</button></div>';
     });
-    html += '<div class="row-add"><input id="ruleInput" maxlength="24" placeholder="牧橒说一条，加进来">';
+    html += '</div><div class="row-add"><input id="ruleInput" maxlength="24" placeholder="牧橒说一条，加进来">';
     html += '<button type="button" class="btn-main slim" data-act="rule-add">立为军规</button></div></section>';
     return html;
   }
@@ -243,7 +244,7 @@
 
   function radarHtml() {
     var vals = MY.radarVals();
-    var html = '<section class="card"><div class="kicker">能力雷达</div>';
+    var html = '<section class="card radar-card"><div class="kicker">能力雷达</div>';
     html += radarSVG(vals);
     html += '<div class="radar-list">';
     MY.CORE_ATTRS.forEach(function (a, i) {
