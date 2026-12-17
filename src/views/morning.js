@@ -59,21 +59,14 @@
       if (summary.badges && summary.badges.length) {
         MY.toast('获得徽章：' + summary.badges.map(function (b) { return b.nm; }).join('、'));
       }
-      var dish = null;
+      this.pendingTask = null;
       if (MY.pendingRecite && rec.mode === 'today') {
-        var pid = MY.pendingRecite;
+        this.pendingTask = MY.pendingRecite;
         MY.pendingRecite = null;
-        var res = MY.completeTask(pid);
-        if (res && res.ok) {
-          dish = res.task;
-          var yl = res.yl ? MY.YL_NAME[res.yl] + ' +1 · ' : '';
-          MY.toast('叮！「' + res.task.name + '」吃完了 · ' + yl + '阳光 +' + res.task.reward);
-          if (MY.ding) MY.ding();
-        }
       }
       this.rec = null;
       this.result = summary;
-      this.resultDish = dish;
+      this.resultDish = null;
       this.mode = 'result';
       if (MY.burst) MY.burst();
       MY.render();
@@ -248,7 +241,13 @@
           html += '<p class="poem-line">' + MY.esc(r.best.lines[0] || '') + '<br>' + MY.esc(r.best.lines[1] || '') + '</p>';
           html += '<p class="fine">—— ' + MY.esc(r.best.dynasty) + '·' + MY.esc(r.best.author) + '《' + MY.esc(r.best.title) + '》</p>';
         }
-        if (this.resultDish || MY.feastList().length) {
+        if (this.pendingTask) {
+          var pt = MY.taskById(this.pendingTask);
+          html += '<p>「' + MY.esc(pt ? pt.name : '') + '」做成了。选认真程度，元力点才会记下。</p>';
+          html += '<button type="button" class="btn-main" data-act="recite-quality" data-q="1">完成</button>';
+          html += '<button type="button" class="btn-ghost" data-act="recite-quality" data-q="2">认真完成</button>';
+          html += '<button type="button" class="btn-ghost" data-act="recite-quality" data-q="3">认真完成，不用提醒</button>';
+        } else if (this.resultDish || MY.feastList().length) {
           html += '<button type="button" class="btn-main" data-act="back-feast">回到大餐</button>';
         }
       }
@@ -279,6 +278,20 @@
     },
 
     act: {
+      'recite-quality': function (el) {
+        var id = view.pendingTask;
+        if (!id) return;
+        view.pendingTask = null;
+        var res = MY.completeTask(id, +el.dataset.q || 1);
+        if (res && res.ok) {
+          view.resultDish = res.task;
+          var yl = res.yl ? MY.YL_NAME[res.yl] + ' +1 · ' : '';
+          var extra = res.yuanli ? ' · 元力点 +' + res.yuanli.points : '';
+          MY.toast('叮！「' + res.task.name + '」吃完了 · ' + yl + '阳光 +' + res.task.reward + extra);
+          if (MY.ding) MY.ding();
+        }
+        MY.render();
+      },
       'start-today': function () {
         var mode = MY.gushi.todayDone() ? 'free' : 'today';
         view.startRecall(mode);

@@ -450,6 +450,18 @@ a.btn-main { display: flex; align-items: center; justify-content: center; text-d
 .studio-stats { display: flex; gap: 12px; margin-top: 4px; font-size: 12px; color: var(--muted); }
 .studio-stats b { color: var(--gd); font-size: 16px; margin-right: 3px; }
 .studio-yl { margin: 2px 0 0; font-size: 12px; color: var(--cy); }
+.yl-box { margin-top: 2px; }
+.yl-total { display: flex; align-items: baseline; gap: 6px; }
+.yl-total b { color: var(--gd); font-size: 16px; }
+.yl-total span, .yl-line { color: var(--muted); font-size: 11px; }
+.yl-split { display: flex; flex-wrap: wrap; gap: 6px; font-size: 11px; color: var(--cy); line-height: 1.2; }
+.yl-line { margin: 0; }
+.hero-card { display: flex; gap: 6px; align-items: center; margin-top: 4px; }
+.hero-card img { width: 32px; height: 32px; object-fit: cover; object-position: center top; border-radius: 8px; background: #111; }
+.hero-card b { display: block; font-size: 12px; }
+.hero-card p { margin: 0; font-size: 12px; line-height: 1.25; }
+.period.period-fold { display: none; }
+.schedule-fold { margin: 2px 0 0; font-size: 10px; color: var(--muted); }
 .wall {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -504,6 +516,18 @@ a.btn-main { display: flex; align-items: center; justify-content: center; text-d
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+@media (max-width: 959px) {
+  body[data-route="today"] .wrap { padding-top: 6px; padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+  .studio { gap: 4px; }
+  .studio-id, .side-card { padding: 6px 8px; }
+  .studio-when b { font-size: 18px; }
+  .studio-who, .studio-focus { font-size: 13px; }
+  .studio-stats { margin-top: 2px; }
+  .work { min-height: 36px; padding: 3px; }
+  .studio-go { min-height: 36px; }
+  .pet-bit svg { width: 28px; height: 28px; }
+  .side-card.mini p { font-size: 11px; }
+}
 @media (min-width: 960px) {
   .studio {
     grid-template-columns: 230px minmax(0, 1fr) 300px;
@@ -514,7 +538,40 @@ a.btn-main { display: flex; align-items: center; justify-content: center; text-d
   .studio-id { grid-column: 1; grid-row: 1; align-self: start; }
   .wall { grid-column: 2; grid-row: 1 / span 2; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 1fr; align-self: stretch; }
   .studio-side { grid-column: 3; grid-row: 1 / span 2; align-self: start; align-content: start; }
+  .period.period-fold { display: grid; }
+  .schedule-fold { display: none; }
 }
+
+.week-card h2 { margin: 0 0 6px; font-size: 18px; }
+.calc { background: #0c1024; border-radius: 12px; padding: 8px; margin: 8px 0; }
+.calc-screen {
+  min-height: 36px;
+  margin-bottom: 8px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: rgba(62,230,255,.08);
+  text-align: right;
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+}
+.calc-keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.calc-keys button { min-height: 40px; border-radius: 10px; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.05); }
+.week-field, .fund-grid label { display: flex; flex-direction: column; gap: 4px; margin: 8px 0; font-size: 13px; }
+.week-field input, .fund-grid input, .week-card select, .card select, .card input[type="number"] {
+  min-height: 36px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: #0c1024;
+  padding: 4px 8px;
+}
+.fund-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.fund-grid small, .week-left { color: var(--gd); font-size: 12px; }
+.fund-bal { list-style: none; margin: 0; padding: 0; }
+.fund-bal li, .week-row { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,.08); }
+.week-row { display: block; }
+.week-row p { margin: 2px 0 0; color: var(--muted); font-size: 12px; }
+.seg { flex-wrap: wrap; }
+body[data-route="mainline"] .wrap { width: min(720px, 100%); }
 
 /* 点餐：分类栏 + 菜品卡 + 已点菜栏。不是商家官网。 */
 .order-layout { display: flex; gap: 8px; align-items: flex-start; }

@@ -1,7 +1,7 @@
 import fs from 'fs';
+import vm from 'vm';
 import http from 'http';
 import path from 'path';
-import vm from 'vm';
 import { fileURLToPath } from 'url';
 import puppeteer from 'puppeteer-core';
 
@@ -158,7 +158,42 @@ async function reciteToday(page) {
   fail.push('晨读卡组没有走完');
 }
 
+function checkYuanliMath() {
+  const context = {
+    window: { MY: {} },
+    console: console
+  };
+  context.window.MY.ymd = function (d) {
+    const p = function (n) { return (n < 10 ? '0' : '') + n; };
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+  };
+  vm.createContext(context);
+  vm.runInContext(fs.readFileSync(path.join(root, 'src/data/yuanli.js'), 'utf8'), context);
+  const MY = context.window.MY;
+  const ids = ['homework', 'baji', 'zaodu', 'wandu', 'teacher', 'reading', 'thinking', 'dino', 'oral', 'baicixuan', 'dictation', 'handwriting', 'reading2'];
+  function run(q) {
+    const s = {};
+    ids.forEach(function (id) { MY.yuanliApplyTask(s, id, q); });
+    MY.yuanliSetVideos(s, 2);
+    return {
+      points: s.yuanliPoints,
+      life: s.lifeForce,
+      drive: s.driveForce,
+      learn: s.learnForce,
+      knowledge: s.knowledgePts,
+      value: MY.yuanliValue(s)
+    };
+  }
+  const a = run(1);
+  const b = run(3);
+  const okA = a.points === 17 && a.life === 3 && a.drive === 1 && a.learn === 7 && a.knowledge === 2 && a.value === 3172;
+  const okB = b.points === 47 && b.life === 3 && b.drive === 27 && b.learn === 7 && b.knowledge === 2 && b.value === 5772;
+  if (!okA || !okB) fail.push('yuanli math ' + JSON.stringify({ a: a, b: b }));
+  else console.log('ok yuanli math', JSON.stringify(a), JSON.stringify(b));
+}
+
 async function main() {
+  checkYuanliMath();
   if (fail.length) {
     console.error(fail.join('\n'));
     process.exit(1);
@@ -214,6 +249,8 @@ async function main() {
   const running = await page.evaluate(function () { return window.MY.views.feast.running; });
   check('timer running', running === true);
   await page.evaluate(function () { window.MY.views.feast.setRemain(1); window.MY.views.feast.tick(); });
+  await page.waitForFunction(function () { return document.body.innerText.indexOf('认真程度') >= 0; });
+  await tap(page, '[data-act=quality][data-q="1"]');
   await page.waitForFunction(function () { return document.body.innerText.indexOf('大餐完成') >= 0; });
   const saved = await page.evaluate(function () {
     return JSON.parse(localStorage.getItem('muyang_v6'));
@@ -222,6 +259,7 @@ async function main() {
   check('coins', saved.coins === 185, String(saved.coins));
   check('log', saved.logs && saved.logs[0] && saved.logs[0].text.indexOf('脆虾滑') >= 0 && saved.logs[0].text.indexOf('八极拳') >= 0);
   check('yuanli life', saved.system && saved.system.yuanli.life === 1, JSON.stringify(saved.system && saved.system.yuanli));
+  check('lifeForce', saved.lifeForce === 1 && saved.yuanliPoints === 1, JSON.stringify({ life: saved.lifeForce, points: saved.yuanliPoints }));
   check('unknown kept later', saved.homePet === '');
   await fits(page, 'feast-done');
 
@@ -240,6 +278,7 @@ async function main() {
   });
   console.log('first card', first.title, first.line);
   await reciteToday(page);
+  if (await page.$('[data-act=recite-quality]')) await tap(page, '[data-act=recite-quality][data-q="1"]');
   const afterRead = await page.evaluate(function () {
     const s = JSON.parse(localStorage.getItem('muyang_v6'));
     const g = JSON.parse(localStorage.getItem('gushi337_v2'));

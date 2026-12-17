@@ -7,6 +7,7 @@
     ['rules', '军规'],
     ['workflow', '五步'],
     ['review', '复盘'],
+    ['week', '周总结'],
     ['log', '记录'],
     ['radar', '雷达']
   ];
@@ -52,6 +53,9 @@
   var view = {
     tab: 'mainline',
     linkOpen: false,
+    mount: function () {
+      if (this.tab === 'week' && MY.views.week && MY.views.week.mount) MY.views.week.mount();
+    },
     render: function () {
       var html = '<div class="seg wrap-seg">';
       TABS.forEach(function (t) {
@@ -61,6 +65,7 @@
       if (this.tab === 'rules') html += rulesHtml();
       else if (this.tab === 'workflow') html += wfHtml();
       else if (this.tab === 'review') html += reviewHtml();
+      else if (this.tab === 'week') html += MY.views.week.render();
       else if (this.tab === 'log') html += logHtml();
       else if (this.tab === 'radar') html += radarHtml();
       else html += mainHtml();
@@ -307,6 +312,12 @@
       }
       MY.save();
       MY.render();
+    },
+    'calc-key': function (el, e) {
+      if (MY.views.week) MY.views.week.act['calc-key'](el, e);
+    },
+    'week-save': function (el, e) {
+      if (MY.views.week) MY.views.week.act['week-save'](el, e);
     },
     'rv-save': function () {
       var a = document.getElementById('rvA');

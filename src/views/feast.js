@@ -61,10 +61,8 @@
     finishCurrent: function () {
       var id = nextDish();
       if (!id || isRead(id)) { MY.render(); return; }
-      var res = MY.completeTask(id);
-      if (res.ok && MY.state.activePet) res.petName = (MY.petById(MY.state.activePet) || {}).name;
-      praise(res);
-      this.continueNext();
+      this.pendingId = id;
+      this.step = 'quality';
       MY.render();
     },
     continueNext: function () {
@@ -75,9 +73,10 @@
     },
 
     render: function () {
-      var title = this.step === 'confirm' ? '开工确认' : (this.step === 'work' ? '番茄钟' : (this.step === 'done' ? '大餐完成' : '点餐'));
+      var title = this.step === 'confirm' ? '开工确认' : (this.step === 'quality' ? '认真程度' : (this.step === 'work' ? '番茄钟' : (this.step === 'done' ? '大餐完成' : '点餐')));
       var html = '<div class="flow-top"><button type="button" class="back" data-act="feast-exit">← 回到今日</button><div class="flow-title">' + title + '</div></div>';
       if (this.step === 'confirm') html += this.confirmHtml();
+      else if (this.step === 'quality') html += this.qualityHtml();
       else if (this.step === 'work') html += this.workHtml();
       else if (this.step === 'done') html += this.doneHtml();
       else html += this.menuHtml();
@@ -126,6 +125,16 @@
       html += '<em>阳光 +' + sum + '</em></div>';
       html += '<button type="button" class="btn-main cart-go" data-act="feast-next"' + (disabled ? ' disabled' : '') + '>' + label + '</button></div></div>';
       return html;
+    },
+
+    qualityHtml: function () {
+      var t = MY.taskById(this.pendingId);
+      if (!t) { this.step = 'menu'; return this.menuHtml(); }
+      return '<section class="card work-card"><div class="kicker">这件作品做成了</div><h2>' + MY.esc(t.name) + '</h2>' +
+        '<p class="lead">' + MY.esc(t.dish) + '</p><p>选一个最贴你的。认真会多一些元力点，也会让内驱力多长一点。</p>' +
+        '<button type="button" class="btn-main" data-act="quality" data-q="1">完成</button>' +
+        '<button type="button" class="btn-ghost" data-act="quality" data-q="2">认真完成</button>' +
+        '<button type="button" class="btn-ghost" data-act="quality" data-q="3">认真完成，不用提醒</button></section>';
     },
 
     confirmHtml: function () {
@@ -262,12 +271,23 @@
         var node = document.getElementById('group-' + el.dataset.group);
         if (node) node.scrollIntoView({ block: 'start' });
       },
+      quality: function (el) {
+        var id = view.pendingId;
+        var q = +el.dataset.q;
+        if (!id) return;
+        view.pendingId = null;
+        var res = MY.completeTask(id, q);
+        if (res.ok && MY.state.activePet) res.petName = (MY.petById(MY.state.activePet) || {}).name;
+        praise(res);
+        if (res.yuanli && MY.toast) MY.toast('元力点 +' + res.yuanli.points);
+        view.continueNext();
+        MY.render();
+      },
       'go-read': function (el) {
         var id = el.dataset.id || nextDish();
         if (MY.gushi.todayDone()) {
-          var res = MY.completeTask(id);
-          praise(res);
-          view.continueNext();
+          view.pendingId = id;
+          view.step = 'quality';
           MY.render();
           return;
         }

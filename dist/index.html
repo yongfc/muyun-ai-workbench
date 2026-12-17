@@ -461,6 +461,18 @@ a.btn-main { display: flex; align-items: center; justify-content: center; text-d
 .studio-stats { display: flex; gap: 12px; margin-top: 4px; font-size: 12px; color: var(--muted); }
 .studio-stats b { color: var(--gd); font-size: 16px; margin-right: 3px; }
 .studio-yl { margin: 2px 0 0; font-size: 12px; color: var(--cy); }
+.yl-box { margin-top: 2px; }
+.yl-total { display: flex; align-items: baseline; gap: 6px; }
+.yl-total b { color: var(--gd); font-size: 16px; }
+.yl-total span, .yl-line { color: var(--muted); font-size: 11px; }
+.yl-split { display: flex; flex-wrap: wrap; gap: 6px; font-size: 11px; color: var(--cy); line-height: 1.2; }
+.yl-line { margin: 0; }
+.hero-card { display: flex; gap: 6px; align-items: center; margin-top: 4px; }
+.hero-card img { width: 32px; height: 32px; object-fit: cover; object-position: center top; border-radius: 8px; background: #111; }
+.hero-card b { display: block; font-size: 12px; }
+.hero-card p { margin: 0; font-size: 12px; line-height: 1.25; }
+.period.period-fold { display: none; }
+.schedule-fold { margin: 2px 0 0; font-size: 10px; color: var(--muted); }
 .wall {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -515,6 +527,18 @@ a.btn-main { display: flex; align-items: center; justify-content: center; text-d
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+@media (max-width: 959px) {
+  body[data-route="today"] .wrap { padding-top: 6px; padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+  .studio { gap: 4px; }
+  .studio-id, .side-card { padding: 6px 8px; }
+  .studio-when b { font-size: 18px; }
+  .studio-who, .studio-focus { font-size: 13px; }
+  .studio-stats { margin-top: 2px; }
+  .work { min-height: 36px; padding: 3px; }
+  .studio-go { min-height: 36px; }
+  .pet-bit svg { width: 28px; height: 28px; }
+  .side-card.mini p { font-size: 11px; }
+}
 @media (min-width: 960px) {
   .studio {
     grid-template-columns: 230px minmax(0, 1fr) 300px;
@@ -525,7 +549,40 @@ a.btn-main { display: flex; align-items: center; justify-content: center; text-d
   .studio-id { grid-column: 1; grid-row: 1; align-self: start; }
   .wall { grid-column: 2; grid-row: 1 / span 2; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 1fr; align-self: stretch; }
   .studio-side { grid-column: 3; grid-row: 1 / span 2; align-self: start; align-content: start; }
+  .period.period-fold { display: grid; }
+  .schedule-fold { display: none; }
 }
+
+.week-card h2 { margin: 0 0 6px; font-size: 18px; }
+.calc { background: #0c1024; border-radius: 12px; padding: 8px; margin: 8px 0; }
+.calc-screen {
+  min-height: 36px;
+  margin-bottom: 8px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: rgba(62,230,255,.08);
+  text-align: right;
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+}
+.calc-keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.calc-keys button { min-height: 40px; border-radius: 10px; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.05); }
+.week-field, .fund-grid label { display: flex; flex-direction: column; gap: 4px; margin: 8px 0; font-size: 13px; }
+.week-field input, .fund-grid input, .week-card select, .card select, .card input[type="number"] {
+  min-height: 36px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: #0c1024;
+  padding: 4px 8px;
+}
+.fund-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.fund-grid small, .week-left { color: var(--gd); font-size: 12px; }
+.fund-bal { list-style: none; margin: 0; padding: 0; }
+.fund-bal li, .week-row { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,.08); }
+.week-row { display: block; }
+.week-row p { margin: 2px 0 0; color: var(--muted); font-size: 12px; }
+.seg { flex-wrap: wrap; }
+body[data-route="mainline"] .wrap { width: min(720px, 100%); }
 
 /* 点餐：分类栏 + 菜品卡 + 已点菜栏。不是商家官网。 */
 .order-layout { display: flex; gap: 8px; align-items: flex-start; }
@@ -684,6 +741,9 @@ window.addEventListener('unhandledrejection', function (ev) {
   window.showBootError(ev && ev.reason ? ev.reason : ev);
 });
 </script>
+
+
+
 
 
 
@@ -1849,6 +1909,216 @@ try {
 })(window.MY = window.MY || {});
 
 
+/* ===== data/yuanli.js ===== */
+/* 元力点（可兑换）和元力值（展示分数）分开。兑换只扣点。
+   迪诺是现有任务名，计入校外作业基础 1。 */
+(function (MY) {
+  'use strict';
+
+  var BASE = {
+    homework: 3,
+    baji: 1, zaodu: 1, wandu: 1, teacher: 1,
+    reading: 1, thinking: 1, dino: 1, oral: 1,
+    baicixuan: 1, dictation: 1, handwriting: 1, reading2: 1
+  };
+  var ATTR = {
+    homework: 'learn',
+    baji: 'life', zaodu: 'life', wandu: 'life',
+    reading: 'learn', thinking: 'learn', dino: 'learn',
+    dictation: 'learn', handwriting: 'learn', reading2: 'learn',
+    oral: 'knowledge', baicixuan: 'knowledge',
+    teacher: 'drive'
+  };
+  var KIND = {
+    homework: 'school',
+    reading: 'outside', thinking: 'outside', dino: 'outside', oral: 'outside',
+    baicixuan: 'outside', dictation: 'outside', handwriting: 'outside', reading2: 'outside',
+    baji: 'other', zaodu: 'other', wandu: 'other', teacher: 'other'
+  };
+  var FIELD = { life: 'lifeForce', drive: 'driveForce', learn: 'learnForce', knowledge: 'knowledgePts' };
+  var FUNDS = ['boxing', 'study', 'pocket', 'pet'];
+
+  function num(v) { return (typeof v === 'number' && isFinite(v)) ? v : 0; }
+  function obj(v) { return (v && typeof v === 'object' && !Array.isArray(v)) ? v : {}; }
+
+  MY.yuanliEnsure = function (s) {
+    if (!s || typeof s !== 'object') return false;
+    var dirty = false;
+    function setNum(k) { if (typeof s[k] !== 'number' || !isFinite(s[k])) { s[k] = 0; dirty = true; } }
+    ['lifeForce', 'driveForce', 'learnForce', 'knowledgePts', 'yuanliPoints', 'yuanliPointsToday', 'videoClipsToday'].forEach(setNum);
+    ['taskQuality', 'taskEarnType', 'taskAttr', 'yuanliByDay'].forEach(function (k) {
+      if (!obj(s[k]) || s[k] !== obj(s[k])) { /* keep */ }
+      if (!s[k] || typeof s[k] !== 'object' || Array.isArray(s[k])) { s[k] = {}; dirty = true; }
+    });
+    if (!Array.isArray(s.yuanliLedger)) { s.yuanliLedger = []; dirty = true; }
+    if (!Array.isArray(s.weekSummaries)) { s.weekSummaries = []; dirty = true; }
+    if (!s.funds || typeof s.funds !== 'object' || Array.isArray(s.funds)) {
+      s.funds = { boxing: 0, study: 0, pocket: 0, pet: 0 };
+      dirty = true;
+    } else {
+      FUNDS.forEach(function (k) {
+        if (typeof s.funds[k] !== 'number' || !isFinite(s.funds[k])) { s.funds[k] = 0; dirty = true; }
+      });
+    }
+    if (typeof s.lastHeroId !== 'string') { s.lastHeroId = ''; dirty = true; }
+    return dirty;
+  };
+
+  MY.yuanliValue = function (s) {
+    s = s || {};
+    return 1000 * num(s.lifeForce) + 100 * num(s.driveForce) + 10 * num(s.learnForce) + num(s.knowledgePts);
+  };
+
+  function pushLedger(s, entry) {
+    if (!Array.isArray(s.yuanliLedger)) s.yuanliLedger = [];
+    entry.id = entry.id || ('yl' + Date.now() + Math.floor(Math.random() * 1000));
+    entry.date = entry.date || (MY.ymd ? MY.ymd(new Date()) : '');
+    s.yuanliLedger.unshift(entry);
+    if (s.yuanliLedger.length > 80) s.yuanliLedger.pop();
+  }
+
+  function addDay(s, points) {
+    var day = MY.ymd ? MY.ymd(new Date()) : '';
+    if (!s.yuanliByDay || typeof s.yuanliByDay !== 'object') s.yuanliByDay = {};
+    if (day) s.yuanliByDay[day] = num(s.yuanliByDay[day]) + points;
+  }
+
+  MY.yuanliApplyTask = function (s, id, quality) {
+    MY.yuanliEnsure(s);
+    if (!ATTR[id] || !BASE[id] && BASE[id] !== 0) {
+      if (!BASE.hasOwnProperty(id)) return null;
+    }
+    quality = quality === 2 || quality === 3 ? quality : 1;
+    var base = BASE[id];
+    var points = base * quality;
+    var field = FIELD[ATTR[id]];
+    s[field] = num(s[field]) + 1;
+    if (quality === 2) s.driveForce = num(s.driveForce) + 1;
+    if (quality === 3) s.driveForce = num(s.driveForce) + 2;
+    s.yuanliPoints = num(s.yuanliPoints) + points;
+    s.yuanliPointsToday = num(s.yuanliPointsToday) + points;
+    s.taskQuality[id] = quality;
+    s.taskEarnType[id] = KIND[id] || 'other';
+    s.taskAttr[id] = ATTR[id];
+    addDay(s, points);
+    pushLedger(s, { type: 'task', task: id, quality: quality, points: points, attr: ATTR[id] });
+    return { points: points, quality: quality, attr: ATTR[id] };
+  };
+
+  MY.yuanliSetVideos = function (s, n) {
+    MY.yuanliEnsure(s);
+    n = Math.max(0, Math.floor(Number(n)) || 0);
+    var prev = num(s.videoClipsToday);
+    var delta = n - prev;
+    if (delta < 0 && -delta > num(s.yuanliPoints)) {
+      return { ok: false, reason: '这些点已经划进基金或兑掉了，不能再减视频条数' };
+    }
+    s.videoClipsToday = n;
+    s.yuanliPoints = num(s.yuanliPoints) + delta;
+    s.yuanliPointsToday = num(s.yuanliPointsToday) + delta;
+    addDay(s, delta);
+    pushLedger(s, { type: 'video', points: delta, clips: n, note: '今天剪了 ' + n + ' 条视频' });
+    return { ok: true, delta: delta };
+  };
+
+  MY.yuanliWeekEarned = function (s, weekStart) {
+    s = s || {};
+    var map = s.yuanliByDay || {};
+    if (!weekStart) return 0;
+    var start = new Date(weekStart + 'T00:00:00');
+    var sum = 0;
+    for (var i = 0; i < 7; i++) {
+      var d = new Date(start.getTime());
+      d.setDate(start.getDate() + i);
+      var key = MY.ymd ? MY.ymd(d) : '';
+      sum += num(map[key]);
+    }
+    return sum;
+  };
+
+  MY.yuanliSaveWeek = function (s, week, points, split) {
+    MY.yuanliEnsure(s);
+    if (!week) return { ok: false, reason: '缺了这一周的日期' };
+    if (s.weekSummaries.some(function (w) { return w.week === week; })) {
+      return { ok: false, reason: '这周已经记过，不会再扣一次' };
+    }
+    points = Math.max(0, Math.floor(Number(points)) || 0);
+    var alloc = {};
+    var moved = 0;
+    FUNDS.forEach(function (k) {
+      alloc[k] = Math.max(0, Math.floor(Number(split && split[k])) || 0);
+      moved += alloc[k];
+    });
+    if (moved > points) return { ok: false, reason: '四个基金加起来不能超过本周记下的点数' };
+    if (moved > num(s.yuanliPoints)) return { ok: false, reason: '未分配的元力点不够，不能凭空多划' };
+    s.yuanliPoints = num(s.yuanliPoints) - moved;
+    FUNDS.forEach(function (k) { s.funds[k] = num(s.funds[k]) + alloc[k]; });
+    var rec = {
+      week: week,
+      date: MY.ymd ? MY.ymd(new Date()) : '',
+      points: points,
+      funds: alloc,
+      leftover: points - moved,
+      moved: moved
+    };
+    s.weekSummaries.unshift(rec);
+    pushLedger(s, { type: 'fund', points: moved, week: week, funds: alloc, note: '周总结划入基金' });
+    return { ok: true, record: rec };
+  };
+
+  MY.yuanliRedeem = function (s, points, kind, fromFund) {
+    MY.yuanliEnsure(s);
+    points = Math.floor(Number(points)) || 0;
+    if (points <= 0) return { ok: false, reason: '先写要换的点数' };
+    if (kind !== 'cash' && kind !== 'time') return { ok: false, reason: '选零花或屏幕时间' };
+    if (fromFund) {
+      if (FUNDS.indexOf(fromFund) < 0) return { ok: false, reason: '没有这个基金' };
+      if (num(s.funds[fromFund]) < points) return { ok: false, reason: '这个基金不够' };
+      s.funds[fromFund] = num(s.funds[fromFund]) - points;
+    } else {
+      if (num(s.yuanliPoints) < points) return { ok: false, reason: '可兑换余额不够' };
+      s.yuanliPoints = num(s.yuanliPoints) - points;
+    }
+    pushLedger(s, {
+      type: 'redeem',
+      kind: kind,
+      points: points,
+      fund: fromFund || '',
+      note: kind === 'cash' ? '家长确认换成零花' : '家长确认换成屏幕时间'
+    });
+    return { ok: true };
+  };
+
+  MY.YUANLI_FUNDS = [
+    { id: 'boxing', name: '学拳基金' },
+    { id: 'study', name: '学习基金' },
+    { id: 'pocket', name: '零花钱' },
+    { id: 'pet', name: '宠物基金' }
+  ];
+})(typeof window !== 'undefined' ? (window.MY = window.MY || {}) : {});
+
+
+/* ===== data/heroes.js ===== */
+/* 厉害的人。名言都能对上出处。许可写在 heroes/SOURCES.md，不放在孩子卡片上。 */
+(function (MY) {
+  'use strict';
+  MY.HEROES = [
+    { id: 'lin', name: '林徽因', quote: '你是一树一树的花开。', file: 'heroes/lin.jpg' },
+    { id: 'zhan', name: '詹天佑', quote: '各出所学，各尽所知。', file: 'heroes/zhan.jpg' },
+    { id: 'leo', name: '达·芬奇', quote: '闲着的铁会生锈，不用的头脑也会变钝。', file: 'heroes/leo.jpg' },
+    { id: 'curie', name: '居里夫人', quote: '没有什么可怕的，只是需要弄懂。', file: 'heroes/curie.jpg' },
+    { id: 'ada', name: '爱达·勒芙蕾斯', quote: '分析机能织出代数的图案。', file: 'heroes/ada.jpg' },
+    { id: 'li', name: '李清照', quote: '生当作人杰。', file: 'heroes/li.jpg' },
+    { id: 'beethoven', name: '贝多芬', quote: '我要扼住命运的咽喉。', file: 'heroes/beethoven.jpg' },
+    { id: 'gogh', name: '梵高', quote: '若不敢亲手去做，生活还算什么。', file: 'heroes/gogh.jpg' },
+    { id: 'newton', name: '牛顿', quote: '我看得更远，是因为站在巨人的肩上。', file: 'heroes/newton.jpg' },
+    { id: 'galileo', name: '伽利略', quote: '宇宙这部大书，是用数学写成的。', file: 'heroes/galileo.jpg' },
+    { id: 'tao', name: '陶行知', quote: '千学万学学做真人。', file: 'heroes/tao.jpg' },
+    { id: 'nightingale', name: '南丁格尔', quote: '医院首先不能再伤害病人。', file: 'heroes/nightingale.jpg' }
+  ];
+})(typeof window !== 'undefined' ? (window.MY = window.MY || {}) : {});
+
+
 /* ===== store.js ===== */
 /* 主进度：localStorage 键名保持 muyang_v6。只补字段，不删旧字段。 */
 (function (MY) {
@@ -1993,6 +2263,7 @@ try {
       dirty = true;
     }
     var today = todayStamp();
+    if (MY.yuanliEnsure && MY.yuanliEnsure(s)) dirty = true;
     if (s.lastDate !== today) {
       if (!s.dayArchive || typeof s.dayArchive !== 'object' || Array.isArray(s.dayArchive)) s.dayArchive = {};
       var archiveKey = s.lastDate || 'earlier';
@@ -2000,9 +2271,19 @@ try {
         s.dayArchive[archiveKey] = {
           tasks: (s.tasks && typeof s.tasks === 'object' && !Array.isArray(s.tasks)) ? s.tasks : {},
           feast: Array.isArray(s.feast) ? s.feast.slice() : [],
-          confirmed: !!s.confirmed
+          confirmed: !!s.confirmed,
+          yuanliPointsToday: s.yuanliPointsToday || 0,
+          videoClipsToday: s.videoClipsToday || 0,
+          taskQuality: s.taskQuality || {},
+          taskEarnType: s.taskEarnType || {},
+          taskAttr: s.taskAttr || {}
         };
       }
+      s.yuanliPointsToday = 0;
+      s.videoClipsToday = 0;
+      s.taskQuality = {};
+      s.taskEarnType = {};
+      s.taskAttr = {};
       if (!Array.isArray(s.logs)) s.logs = [];
       s.tasks = {};
       s.feast = [];
@@ -2100,12 +2381,13 @@ try {
   }
   MY.todayNote = todayNote;
 
-  function completeTask(id) {
+  function completeTask(id, quality) {
     var task = MY.taskById(id);
     if (!task) return { ok: false };
     if (!MY.state.tasks || typeof MY.state.tasks !== 'object' || Array.isArray(MY.state.tasks)) MY.state.tasks = {};
     if (MY.state.tasks[id]) return { ok: false, already: true, task: task };
     MY.state.tasks[id] = true;
+    var gained = MY.yuanliApplyTask ? MY.yuanliApplyTask(MY.state, id, quality) : null;
     MY.state.coins = coins() + task.reward;
     addLog('完成「' + task.name + '」(' + task.dish + ') +' + task.reward + '阳光');
     var levels = 0;
@@ -2127,7 +2409,7 @@ try {
       if (note.done.indexOf(id) < 0) note.done.push(id);
     }
     save();
-    return { ok: true, task: task, yl: map ? map[0] : null, levels: levels };
+    return { ok: true, task: task, yl: map ? map[0] : null, levels: levels, yuanli: gained };
   }
   MY.completeTask = completeTask;
 
@@ -2789,6 +3071,35 @@ try {
   'use strict';
 
   var WEEK = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+  var sessionHero = null;
+
+  function heroCard() {
+    var list = MY.HEROES || [];
+    if (!list.length) return '';
+    if (!sessionHero) {
+      var last = MY.state.lastHeroId || '';
+      var pool = list.filter(function (h) { return h.id !== last; });
+      if (!pool.length) pool = list;
+      sessionHero = pool[Math.floor(Math.random() * pool.length)];
+      if (MY.state.lastHeroId !== sessionHero.id) {
+        MY.state.lastHeroId = sessionHero.id;
+        if (MY.save) MY.save();
+      }
+    }
+    var h = sessionHero;
+    return '<section class="hero-card"><img src="' + MY.esc(h.file) + '" alt="' + MY.esc(h.name) + '">' +
+      '<div><b>' + MY.esc(h.name) + '</b><p>' + MY.esc(h.quote) + '</p></div></section>';
+  }
+
+  function yuanliBox() {
+    var s = MY.state;
+    var value = MY.yuanliValue ? MY.yuanliValue(s) : 0;
+    return '<section class="yl-box" aria-label="元力">' +
+      '<div class="yl-total"><b>' + value + '</b><span>元力值</span></div>' +
+      '<div class="yl-split"><span>生命 ' + (s.lifeForce || 0) + '</span><span>内驱 ' + (s.driveForce || 0) + '</span><span>学习 ' + (s.learnForce || 0) + '</span><span>知识 ' + (s.knowledgePts || 0) + '</span></div>' +
+      '<p class="yl-line">今日新得 ' + (s.yuanliPointsToday || 0) + ' 点 · 可兑换 ' + (s.yuanliPoints || 0) + ' 点，可以换零花或屏幕时间</p>' +
+      '</section>';
+  }
 
   function dailyPoem() {
     var doy = Math.floor((Date.now() - new Date(new Date().getFullYear(), 0, 0).getTime()) / 864e5);
@@ -2874,8 +3185,6 @@ try {
       var classes = MY.todayClasses(now);
       var pet = MY.petById(MY.state.activePet);
       var petLevel = pet ? MY.getPetData(pet.id).level : 1;
-      var yl = (MY.state.system && MY.state.system.yuanli) || { life: 0, drive: 0, learn: 0 };
-      var ylSum = (yl.life || 0) + (yl.drive || 0) + (yl.learn || 0);
       var html = '<div class="studio">';
 
       html += '<section class="studio-id">';
@@ -2883,7 +3192,8 @@ try {
       html += '<p class="studio-who">我是陈牧橒，人生设计师。</p>';
       html += '<p class="studio-focus">' + MY.esc(focusLine(now)) + '</p>';
       html += '<div class="studio-stats"><span><b>' + MY.coins() + '</b>阳光</span><span><b>' + (MY.state.streak || 1) + '</b>天连续</span></div>';
-      if (ylSum > 0) html += '<p class="studio-yl">元力 ' + ylSum + '</p>';
+      html += yuanliBox();
+      html += heroCard();
       html += '</section>';
 
       html += '<section class="wall" aria-label="今日作品墙">';
@@ -2902,17 +3212,29 @@ try {
       if (!classes.inSchool) {
         html += '<p class="side-empty">今天没有校内课。</p>';
       } else {
-        classes.list.forEach(function (row) {
+        var nowIdx = -1;
+        var nextIdx = -1;
+        classes.list.forEach(function (row, i) {
+          if (row.state === 'now') nowIdx = i;
+          if (row.state === 'later' && nextIdx < 0) nextIdx = i;
+        });
+        if (nowIdx < 0 && nextIdx < 0 && classes.list.length) nowIdx = classes.list.length - 1;
+        var folded = 0;
+        classes.list.forEach(function (row, i) {
           var start = row.start.split(':');
           var end = row.end.split(':');
           var smin = (+start[0]) * 60 + (+start[1]);
           var emin = (+end[0]) * 60 + (+end[1]);
-          html += '<div class="period ' + row.state + '" data-start="' + smin + '" data-end="' + emin + '">';
+          var show = i === nowIdx || i === nextIdx;
+          if (!show) folded += 1;
+          var fold = show ? '' : ' period-fold';
+          html += '<div class="period ' + row.state + fold + '" data-start="' + smin + '" data-end="' + emin + '">';
           html += '<b>第' + row.n + '节</b><span>' + MY.esc(row.subject) + '</span>';
           html += '<em>' + row.start + '–' + row.end + '</em>';
           html += '<i class="period-mark">' + (row.state === 'now' ? '正在上' : (row.state === 'past' ? '已过' : '')) + '</i>';
           html += '</div>';
         });
+        if (folded) html += '<p class="schedule-fold">窄屏先看正在上和下一节，其余 ' + folded + ' 节在宽屏展开。</p>';
       }
       html += '<p class="schedule-note">' + MY.esc(classes.note) + '</p>';
       html += '</section>';
@@ -3008,10 +3330,8 @@ try {
     finishCurrent: function () {
       var id = nextDish();
       if (!id || isRead(id)) { MY.render(); return; }
-      var res = MY.completeTask(id);
-      if (res.ok && MY.state.activePet) res.petName = (MY.petById(MY.state.activePet) || {}).name;
-      praise(res);
-      this.continueNext();
+      this.pendingId = id;
+      this.step = 'quality';
       MY.render();
     },
     continueNext: function () {
@@ -3022,9 +3342,10 @@ try {
     },
 
     render: function () {
-      var title = this.step === 'confirm' ? '开工确认' : (this.step === 'work' ? '番茄钟' : (this.step === 'done' ? '大餐完成' : '点餐'));
+      var title = this.step === 'confirm' ? '开工确认' : (this.step === 'quality' ? '认真程度' : (this.step === 'work' ? '番茄钟' : (this.step === 'done' ? '大餐完成' : '点餐')));
       var html = '<div class="flow-top"><button type="button" class="back" data-act="feast-exit">← 回到今日</button><div class="flow-title">' + title + '</div></div>';
       if (this.step === 'confirm') html += this.confirmHtml();
+      else if (this.step === 'quality') html += this.qualityHtml();
       else if (this.step === 'work') html += this.workHtml();
       else if (this.step === 'done') html += this.doneHtml();
       else html += this.menuHtml();
@@ -3073,6 +3394,16 @@ try {
       html += '<em>阳光 +' + sum + '</em></div>';
       html += '<button type="button" class="btn-main cart-go" data-act="feast-next"' + (disabled ? ' disabled' : '') + '>' + label + '</button></div></div>';
       return html;
+    },
+
+    qualityHtml: function () {
+      var t = MY.taskById(this.pendingId);
+      if (!t) { this.step = 'menu'; return this.menuHtml(); }
+      return '<section class="card work-card"><div class="kicker">这件作品做成了</div><h2>' + MY.esc(t.name) + '</h2>' +
+        '<p class="lead">' + MY.esc(t.dish) + '</p><p>选一个最贴你的。认真会多一些元力点，也会让内驱力多长一点。</p>' +
+        '<button type="button" class="btn-main" data-act="quality" data-q="1">完成</button>' +
+        '<button type="button" class="btn-ghost" data-act="quality" data-q="2">认真完成</button>' +
+        '<button type="button" class="btn-ghost" data-act="quality" data-q="3">认真完成，不用提醒</button></section>';
     },
 
     confirmHtml: function () {
@@ -3209,12 +3540,23 @@ try {
         var node = document.getElementById('group-' + el.dataset.group);
         if (node) node.scrollIntoView({ block: 'start' });
       },
+      quality: function (el) {
+        var id = view.pendingId;
+        var q = +el.dataset.q;
+        if (!id) return;
+        view.pendingId = null;
+        var res = MY.completeTask(id, q);
+        if (res.ok && MY.state.activePet) res.petName = (MY.petById(MY.state.activePet) || {}).name;
+        praise(res);
+        if (res.yuanli && MY.toast) MY.toast('元力点 +' + res.yuanli.points);
+        view.continueNext();
+        MY.render();
+      },
       'go-read': function (el) {
         var id = el.dataset.id || nextDish();
         if (MY.gushi.todayDone()) {
-          var res = MY.completeTask(id);
-          praise(res);
-          view.continueNext();
+          view.pendingId = id;
+          view.step = 'quality';
           MY.render();
           return;
         }
@@ -3292,21 +3634,14 @@ try {
       if (summary.badges && summary.badges.length) {
         MY.toast('获得徽章：' + summary.badges.map(function (b) { return b.nm; }).join('、'));
       }
-      var dish = null;
+      this.pendingTask = null;
       if (MY.pendingRecite && rec.mode === 'today') {
-        var pid = MY.pendingRecite;
+        this.pendingTask = MY.pendingRecite;
         MY.pendingRecite = null;
-        var res = MY.completeTask(pid);
-        if (res && res.ok) {
-          dish = res.task;
-          var yl = res.yl ? MY.YL_NAME[res.yl] + ' +1 · ' : '';
-          MY.toast('叮！「' + res.task.name + '」吃完了 · ' + yl + '阳光 +' + res.task.reward);
-          if (MY.ding) MY.ding();
-        }
       }
       this.rec = null;
       this.result = summary;
-      this.resultDish = dish;
+      this.resultDish = null;
       this.mode = 'result';
       if (MY.burst) MY.burst();
       MY.render();
@@ -3481,7 +3816,13 @@ try {
           html += '<p class="poem-line">' + MY.esc(r.best.lines[0] || '') + '<br>' + MY.esc(r.best.lines[1] || '') + '</p>';
           html += '<p class="fine">—— ' + MY.esc(r.best.dynasty) + '·' + MY.esc(r.best.author) + '《' + MY.esc(r.best.title) + '》</p>';
         }
-        if (this.resultDish || MY.feastList().length) {
+        if (this.pendingTask) {
+          var pt = MY.taskById(this.pendingTask);
+          html += '<p>「' + MY.esc(pt ? pt.name : '') + '」做成了。选认真程度，元力点才会记下。</p>';
+          html += '<button type="button" class="btn-main" data-act="recite-quality" data-q="1">完成</button>';
+          html += '<button type="button" class="btn-ghost" data-act="recite-quality" data-q="2">认真完成</button>';
+          html += '<button type="button" class="btn-ghost" data-act="recite-quality" data-q="3">认真完成，不用提醒</button>';
+        } else if (this.resultDish || MY.feastList().length) {
           html += '<button type="button" class="btn-main" data-act="back-feast">回到大餐</button>';
         }
       }
@@ -3512,6 +3853,20 @@ try {
     },
 
     act: {
+      'recite-quality': function (el) {
+        var id = view.pendingTask;
+        if (!id) return;
+        view.pendingTask = null;
+        var res = MY.completeTask(id, +el.dataset.q || 1);
+        if (res && res.ok) {
+          view.resultDish = res.task;
+          var yl = res.yl ? MY.YL_NAME[res.yl] + ' +1 · ' : '';
+          var extra = res.yuanli ? ' · 元力点 +' + res.yuanli.points : '';
+          MY.toast('叮！「' + res.task.name + '」吃完了 · ' + yl + '阳光 +' + res.task.reward + extra);
+          if (MY.ding) MY.ding();
+        }
+        MY.render();
+      },
       'start-today': function () {
         var mode = MY.gushi.todayDone() ? 'free' : 'today';
         view.startRecall(mode);
@@ -3793,6 +4148,191 @@ try {
 })(window.MY = window.MY || {});
 
 
+/* ===== views/week.js ===== */
+/* 周总结：计算器、本周点数、四个基金。点数从可兑换余额划过去，不另造一份。 */
+(function (MY) {
+  'use strict';
+
+  function weekStart(d) {
+    d = d || new Date();
+    var day = (d.getDay() + 6) % 7;
+    var m = new Date(d.getFullYear(), d.getMonth(), d.getDate() - day);
+    return MY.ymd(m);
+  }
+  function fmtRange(start) {
+    var a = new Date(start + 'T00:00:00');
+    var b = new Date(a.getTime());
+    b.setDate(a.getDate() + 6);
+    return (a.getMonth() + 1) + '月' + a.getDate() + '日 – ' + (b.getMonth() + 1) + '月' + b.getDate() + '日';
+  }
+  function fundName(id) {
+    var hit = (MY.YUANLI_FUNDS || []).filter(function (f) { return f.id === id; })[0];
+    return hit ? hit.name : id;
+  }
+
+  var view = {
+    calc: '0',
+    acc: null,
+    op: null,
+    fresh: true,
+
+    render: function () {
+      var s = MY.state;
+      var week = weekStart(new Date());
+      var earned = MY.yuanliWeekEarned ? MY.yuanliWeekEarned(s, week) : 0;
+      var saved = (s.weekSummaries || []).some(function (w) { return w.week === week; });
+      var html = '<section class="card week-card">';
+      html += '<div class="kicker">周总结记录</div>';
+      html += '<h2>这一周 · ' + fmtRange(week) + '</h2>';
+      html += '<p class="fine">点数和元力点是同一份。划进基金，是从还没兑换的余额里挪过去，不会再生成一份。</p>';
+
+      html += '<div class="calc" aria-label="计算器">';
+      html += '<div class="calc-screen" id="calc-screen">' + MY.esc(view.calc) + '</div>';
+      html += '<div class="calc-keys">';
+      ['7', '8', '9', '÷', '4', '5', '6', '×', '1', '2', '3', '−', '0', 'C', '=', '+'].forEach(function (k) {
+        html += '<button type="button" data-act="calc-key" data-k="' + k + '">' + k + '</button>';
+      });
+      html += '</div></div>';
+
+      html += '<label class="week-field">本周记下的点数<input id="weekPoints" type="number" min="0" step="1" value="' + earned + '"' + (saved ? ' disabled' : '') + '></label>';
+      html += '<p class="fine">上面这个数按本周每天新得的元力点加出来，可以改。计算器只帮忙算，不写进存档。</p>';
+      html += '<div class="fund-grid">';
+      (MY.YUANLI_FUNDS || []).forEach(function (f) {
+        var bal = (s.funds && s.funds[f.id]) || 0;
+        html += '<label>' + MY.esc(f.name) + '<small>累计 ' + bal + '</small><input data-fund="' + f.id + '" type="number" min="0" step="1" value="0"' + (saved ? ' disabled' : '') + '></label>';
+      });
+      html += '</div>';
+      html += '<p class="week-left" id="weekLeft">还没分配。四个基金加起来不能超过本周点数，剩下的留在可兑换余额。</p>';
+      html += '<p class="fine">现在可兑换余额 ' + (s.yuanliPoints || 0) + ' 点。</p>';
+      if (saved) html += '<p class="fine">这周已经记过，不会再扣一次。</p>';
+      else html += '<button type="button" class="btn-main" data-act="week-save">家长确认，记入这一周</button>';
+      html += '</section>';
+
+      html += '<section class="card"><div class="kicker">基金累计</div><ul class="fund-bal">';
+      (MY.YUANLI_FUNDS || []).forEach(function (f) {
+        html += '<li><b>' + MY.esc(f.name) + '</b><span>' + ((s.funds && s.funds[f.id]) || 0) + ' 点</span></li>';
+      });
+      html += '</ul></section>';
+
+      html += '<section class="card"><div class="kicker">每周记录</div>';
+      var list = s.weekSummaries || [];
+      if (!list.length) html += '<p class="fine">还没有周总结。记下之后会出现在这里。</p>';
+      list.forEach(function (w) {
+        html += '<article class="week-row"><b>' + fmtRange(w.week) + '</b><span>记下 ' + w.points + ' 点</span>';
+        html += '<p>';
+        (MY.YUANLI_FUNDS || []).forEach(function (f) {
+          var n = w.funds && w.funds[f.id] ? w.funds[f.id] : 0;
+          if (n) html += fundName(f.id) + ' ' + n + ' · ';
+        });
+        html += '没分完 ' + (w.leftover || 0) + '</p></article>';
+      });
+      html += '</section>';
+      return html;
+    },
+
+    mount: function () {
+      function paintLeft() {
+        var box = document.getElementById('weekLeft');
+        var points = document.getElementById('weekPoints');
+        if (!box || !points) return;
+        var total = Math.max(0, Math.floor(+points.value) || 0);
+        var used = 0;
+        document.querySelectorAll('[data-fund]').forEach(function (input) { used += Math.max(0, Math.floor(+input.value) || 0); });
+        var left = total - used;
+        box.textContent = left < 0 ? '四个基金多了 ' + (-left) + ' 点，先改小再保存。' : '这一周还剩 ' + left + ' 点没划进基金。';
+      }
+      var root = document.getElementById('view');
+      if (root && !root.dataset.weekBound) {
+        root.dataset.weekBound = '1';
+        root.addEventListener('input', function () {
+          if (document.getElementById('weekLeft')) paintLeft();
+        });
+      }
+      paintLeft();
+    }
+  };
+
+  function applyOp(a, op, b) {
+    if (op === '+') return a + b;
+    if (op === '−') return a - b;
+    if (op === '×') return a * b;
+    if (op === '÷') return b === 0 ? '不能除以 0' : a / b;
+    return b;
+  }
+  function showCalc(text) {
+    view.calc = String(text);
+    var el = document.getElementById('calc-screen');
+    if (el) el.textContent = view.calc;
+  }
+
+  view.act = {
+    'calc-key': function (el) {
+      var k = el.dataset.k;
+      if (k === 'C') {
+        view.calc = '0';
+        view.acc = null;
+        view.op = null;
+        view.fresh = true;
+        showCalc('0');
+        return;
+      }
+      if (k === '+' || k === '−' || k === '×' || k === '÷') {
+        var cur = parseFloat(view.calc);
+        if (view.op && !view.fresh && view.acc !== null) {
+          var mid = applyOp(view.acc, view.op, cur);
+          if (typeof mid === 'string') { showCalc(mid); view.acc = null; view.op = null; return; }
+          view.acc = mid;
+          showCalc(round(mid));
+        } else {
+          view.acc = cur;
+        }
+        view.op = k;
+        view.fresh = true;
+        return;
+      }
+      if (k === '=') {
+        if (!view.op || view.acc === null) return;
+        var out = applyOp(view.acc, view.op, parseFloat(view.calc));
+        if (typeof out === 'string') { showCalc(out); view.acc = null; view.op = null; return; }
+        showCalc(round(out));
+        view.acc = null;
+        view.op = null;
+        view.fresh = true;
+        return;
+      }
+      if (view.fresh || view.calc === '0' || view.calc === '不能除以 0') {
+        showCalc(k);
+        view.fresh = false;
+      } else {
+        showCalc(view.calc + k);
+      }
+    },
+    'week-save': function () {
+      var pointsEl = document.getElementById('weekPoints');
+      var points = pointsEl ? pointsEl.value : 0;
+      var split = {};
+      document.querySelectorAll('[data-fund]').forEach(function (input) { split[input.getAttribute('data-fund')] = input.value; });
+      var res = MY.yuanliSaveWeek(MY.state, weekStart(new Date()), points, split);
+      if (!res.ok) { MY.toast(res.reason); return; }
+      MY.save();
+      MY.toast('这周记下了，划进基金的点已从余额挪走');
+      if (MY.ding) MY.ding();
+      MY.render();
+    }
+  };
+
+  function round(n) {
+    if (!isFinite(n)) return '算不成';
+    var s = String(Math.round(n * 10000) / 10000);
+    return s;
+  }
+
+  MY.views = MY.views || {};
+  MY.views.week = view;
+  MY.weekStart = weekStart;
+})(window.MY = window.MY || {});
+
+
 /* ===== views/mainline.js ===== */
 /* 主线：人生主线、军规、难题五步、周六复盘、成长记录、能力雷达。 */
 (function (MY) {
@@ -3803,6 +4343,7 @@ try {
     ['rules', '军规'],
     ['workflow', '五步'],
     ['review', '复盘'],
+    ['week', '周总结'],
     ['log', '记录'],
     ['radar', '雷达']
   ];
@@ -3848,6 +4389,9 @@ try {
   var view = {
     tab: 'mainline',
     linkOpen: false,
+    mount: function () {
+      if (this.tab === 'week' && MY.views.week && MY.views.week.mount) MY.views.week.mount();
+    },
     render: function () {
       var html = '<div class="seg wrap-seg">';
       TABS.forEach(function (t) {
@@ -3857,6 +4401,7 @@ try {
       if (this.tab === 'rules') html += rulesHtml();
       else if (this.tab === 'workflow') html += wfHtml();
       else if (this.tab === 'review') html += reviewHtml();
+      else if (this.tab === 'week') html += MY.views.week.render();
       else if (this.tab === 'log') html += logHtml();
       else if (this.tab === 'radar') html += radarHtml();
       else html += mainHtml();
@@ -4104,6 +4649,12 @@ try {
       MY.save();
       MY.render();
     },
+    'calc-key': function (el, e) {
+      if (MY.views.week) MY.views.week.act['calc-key'](el, e);
+    },
+    'week-save': function (el, e) {
+      if (MY.views.week) MY.views.week.act['week-save'](el, e);
+    },
     'rv-save': function () {
       var a = document.getElementById('rvA');
       var b = document.getElementById('rvB');
@@ -4180,7 +4731,23 @@ try {
       var tasks = MY.taskMap();
       var done = MY.ALL_TASKS.filter(function (t) { return !!tasks[t.id]; });
       var html = '<div class="flow-top"><button type="button" class="back" data-go="today">← 回到今日</button><div class="flow-title">家长看看</div></div>';
-      html += '<p class="fine parent-note">这里只看，不改任务，也没有密码。</p>';
+      html += '<p class="fine parent-note">这里只看，不改任务，也没有密码。视频条数、兑换和周总结由家长确认。</p>';
+      var s = MY.state;
+      html += '<section class="card"><div class="kicker">元力点</div>';
+      html += '<p>元力值 ' + (MY.yuanliValue ? MY.yuanliValue(s) : 0) + ' · 可兑换余额 ' + (s.yuanliPoints || 0) + ' · 今日新得 ' + (s.yuanliPointsToday || 0) + '</p>';
+      html += '<p class="fine">1 点记成 1 元零花，或 1 分钟屏幕时间。确认后从余额扣掉。钱由家长线下给，这里不写账号。</p>';
+      html += '<label class="week-field">今天剪了几条视频<input id="videoCount" type="number" min="0" step="1" value="' + (s.videoClipsToday || 0) + '"></label>';
+      html += '<button type="button" class="btn-ghost" data-act="save-videos">记下视频条数</button>';
+      html += '<label class="week-field">兑换点数<input id="redeemN" type="number" min="1" step="1" value="1"></label>';
+      html += '<div class="row2"><select id="redeemKind"><option value="cash">零花</option><option value="time">屏幕时间</option></select>';
+      html += '<select id="redeemFrom"><option value="">可兑换余额</option>';
+      (MY.YUANLI_FUNDS || []).forEach(function (f) {
+        html += '<option value="' + f.id + '">' + MY.esc(f.name) + '</option>';
+      });
+      html += '</select></div>';
+      html += '<button type="button" class="btn-main" data-act="redeem">家长确认兑换</button>';
+      html += '<button type="button" class="btn-ghost" data-act="open-week">打开周总结记录</button>';
+      html += '</section>';
       html += '<section class="card"><div class="kicker">连续打卡</div><p class="streak-num">' + (MY.state.streak || 1) + '<small>天</small></p>';
       html += '<p class="fine">阳光 ' + MY.coins() + ' · 今天完成 ' + done.length + ' / ' + MY.ALL_TASKS.length + '</p></section>';
       html += '<section class="card"><div class="kicker">今日完成</div><ul class="parent-list">';
@@ -4241,6 +4808,29 @@ try {
       'import-pick': function () {
         var input = document.getElementById('importFile');
         if (input) input.click();
+      },
+      'save-videos': function () {
+        var n = document.getElementById('videoCount');
+        var res = MY.yuanliSetVideos(MY.state, n ? n.value : 0);
+        if (!res.ok) { MY.toast(res.reason); return; }
+        MY.save();
+        MY.toast(res.delta ? '视频条数记下了，元力点 ' + (res.delta > 0 ? '+' : '') + res.delta : '视频条数没变');
+        MY.render();
+      },
+      redeem: function () {
+        var n = document.getElementById('redeemN');
+        var kind = document.getElementById('redeemKind');
+        var from = document.getElementById('redeemFrom');
+        var res = MY.yuanliRedeem(MY.state, n ? n.value : 0, kind ? kind.value : '', from ? from.value : '');
+        if (!res.ok) { MY.toast(res.reason); return; }
+        MY.save();
+        MY.toast('兑换已确认，点数扣掉了');
+        if (MY.ding) MY.ding();
+        MY.render();
+      },
+      'open-week': function () {
+        if (MY.views.mainline) MY.views.mainline.tab = 'week';
+        MY.go('mainline');
       }
     }
   };

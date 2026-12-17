@@ -3,6 +3,35 @@
   'use strict';
 
   var WEEK = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+  var sessionHero = null;
+
+  function heroCard() {
+    var list = MY.HEROES || [];
+    if (!list.length) return '';
+    if (!sessionHero) {
+      var last = MY.state.lastHeroId || '';
+      var pool = list.filter(function (h) { return h.id !== last; });
+      if (!pool.length) pool = list;
+      sessionHero = pool[Math.floor(Math.random() * pool.length)];
+      if (MY.state.lastHeroId !== sessionHero.id) {
+        MY.state.lastHeroId = sessionHero.id;
+        if (MY.save) MY.save();
+      }
+    }
+    var h = sessionHero;
+    return '<section class="hero-card"><img src="' + MY.esc(h.file) + '" alt="' + MY.esc(h.name) + '">' +
+      '<div><b>' + MY.esc(h.name) + '</b><p>' + MY.esc(h.quote) + '</p></div></section>';
+  }
+
+  function yuanliBox() {
+    var s = MY.state;
+    var value = MY.yuanliValue ? MY.yuanliValue(s) : 0;
+    return '<section class="yl-box" aria-label="元力">' +
+      '<div class="yl-total"><b>' + value + '</b><span>元力值</span></div>' +
+      '<div class="yl-split"><span>生命 ' + (s.lifeForce || 0) + '</span><span>内驱 ' + (s.driveForce || 0) + '</span><span>学习 ' + (s.learnForce || 0) + '</span><span>知识 ' + (s.knowledgePts || 0) + '</span></div>' +
+      '<p class="yl-line">今日新得 ' + (s.yuanliPointsToday || 0) + ' 点 · 可兑换 ' + (s.yuanliPoints || 0) + ' 点，可以换零花或屏幕时间</p>' +
+      '</section>';
+  }
 
   function dailyPoem() {
     var doy = Math.floor((Date.now() - new Date(new Date().getFullYear(), 0, 0).getTime()) / 864e5);
@@ -88,8 +117,6 @@
       var classes = MY.todayClasses(now);
       var pet = MY.petById(MY.state.activePet);
       var petLevel = pet ? MY.getPetData(pet.id).level : 1;
-      var yl = (MY.state.system && MY.state.system.yuanli) || { life: 0, drive: 0, learn: 0 };
-      var ylSum = (yl.life || 0) + (yl.drive || 0) + (yl.learn || 0);
       var html = '<div class="studio">';
 
       html += '<section class="studio-id">';
@@ -97,7 +124,8 @@
       html += '<p class="studio-who">我是陈牧橒，人生设计师。</p>';
       html += '<p class="studio-focus">' + MY.esc(focusLine(now)) + '</p>';
       html += '<div class="studio-stats"><span><b>' + MY.coins() + '</b>阳光</span><span><b>' + (MY.state.streak || 1) + '</b>天连续</span></div>';
-      if (ylSum > 0) html += '<p class="studio-yl">元力 ' + ylSum + '</p>';
+      html += yuanliBox();
+      html += heroCard();
       html += '</section>';
 
       html += '<section class="wall" aria-label="今日作品墙">';
@@ -116,17 +144,29 @@
       if (!classes.inSchool) {
         html += '<p class="side-empty">今天没有校内课。</p>';
       } else {
-        classes.list.forEach(function (row) {
+        var nowIdx = -1;
+        var nextIdx = -1;
+        classes.list.forEach(function (row, i) {
+          if (row.state === 'now') nowIdx = i;
+          if (row.state === 'later' && nextIdx < 0) nextIdx = i;
+        });
+        if (nowIdx < 0 && nextIdx < 0 && classes.list.length) nowIdx = classes.list.length - 1;
+        var folded = 0;
+        classes.list.forEach(function (row, i) {
           var start = row.start.split(':');
           var end = row.end.split(':');
           var smin = (+start[0]) * 60 + (+start[1]);
           var emin = (+end[0]) * 60 + (+end[1]);
-          html += '<div class="period ' + row.state + '" data-start="' + smin + '" data-end="' + emin + '">';
+          var show = i === nowIdx || i === nextIdx;
+          if (!show) folded += 1;
+          var fold = show ? '' : ' period-fold';
+          html += '<div class="period ' + row.state + fold + '" data-start="' + smin + '" data-end="' + emin + '">';
           html += '<b>第' + row.n + '节</b><span>' + MY.esc(row.subject) + '</span>';
           html += '<em>' + row.start + '–' + row.end + '</em>';
           html += '<i class="period-mark">' + (row.state === 'now' ? '正在上' : (row.state === 'past' ? '已过' : '')) + '</i>';
           html += '</div>';
         });
+        if (folded) html += '<p class="schedule-fold">窄屏先看正在上和下一节，其余 ' + folded + ' 节在宽屏展开。</p>';
       }
       html += '<p class="schedule-note">' + MY.esc(classes.note) + '</p>';
       html += '</section>';

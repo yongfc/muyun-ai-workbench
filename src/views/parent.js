@@ -36,7 +36,23 @@
       var tasks = MY.taskMap();
       var done = MY.ALL_TASKS.filter(function (t) { return !!tasks[t.id]; });
       var html = '<div class="flow-top"><button type="button" class="back" data-go="today">← 回到今日</button><div class="flow-title">家长看看</div></div>';
-      html += '<p class="fine parent-note">这里只看，不改任务，也没有密码。</p>';
+      html += '<p class="fine parent-note">这里只看，不改任务，也没有密码。视频条数、兑换和周总结由家长确认。</p>';
+      var s = MY.state;
+      html += '<section class="card"><div class="kicker">元力点</div>';
+      html += '<p>元力值 ' + (MY.yuanliValue ? MY.yuanliValue(s) : 0) + ' · 可兑换余额 ' + (s.yuanliPoints || 0) + ' · 今日新得 ' + (s.yuanliPointsToday || 0) + '</p>';
+      html += '<p class="fine">1 点记成 1 元零花，或 1 分钟屏幕时间。确认后从余额扣掉。钱由家长线下给，这里不写账号。</p>';
+      html += '<label class="week-field">今天剪了几条视频<input id="videoCount" type="number" min="0" step="1" value="' + (s.videoClipsToday || 0) + '"></label>';
+      html += '<button type="button" class="btn-ghost" data-act="save-videos">记下视频条数</button>';
+      html += '<label class="week-field">兑换点数<input id="redeemN" type="number" min="1" step="1" value="1"></label>';
+      html += '<div class="row2"><select id="redeemKind"><option value="cash">零花</option><option value="time">屏幕时间</option></select>';
+      html += '<select id="redeemFrom"><option value="">可兑换余额</option>';
+      (MY.YUANLI_FUNDS || []).forEach(function (f) {
+        html += '<option value="' + f.id + '">' + MY.esc(f.name) + '</option>';
+      });
+      html += '</select></div>';
+      html += '<button type="button" class="btn-main" data-act="redeem">家长确认兑换</button>';
+      html += '<button type="button" class="btn-ghost" data-act="open-week">打开周总结记录</button>';
+      html += '</section>';
       html += '<section class="card"><div class="kicker">连续打卡</div><p class="streak-num">' + (MY.state.streak || 1) + '<small>天</small></p>';
       html += '<p class="fine">阳光 ' + MY.coins() + ' · 今天完成 ' + done.length + ' / ' + MY.ALL_TASKS.length + '</p></section>';
       html += '<section class="card"><div class="kicker">今日完成</div><ul class="parent-list">';
@@ -97,6 +113,29 @@
       'import-pick': function () {
         var input = document.getElementById('importFile');
         if (input) input.click();
+      },
+      'save-videos': function () {
+        var n = document.getElementById('videoCount');
+        var res = MY.yuanliSetVideos(MY.state, n ? n.value : 0);
+        if (!res.ok) { MY.toast(res.reason); return; }
+        MY.save();
+        MY.toast(res.delta ? '视频条数记下了，元力点 ' + (res.delta > 0 ? '+' : '') + res.delta : '视频条数没变');
+        MY.render();
+      },
+      redeem: function () {
+        var n = document.getElementById('redeemN');
+        var kind = document.getElementById('redeemKind');
+        var from = document.getElementById('redeemFrom');
+        var res = MY.yuanliRedeem(MY.state, n ? n.value : 0, kind ? kind.value : '', from ? from.value : '');
+        if (!res.ok) { MY.toast(res.reason); return; }
+        MY.save();
+        MY.toast('兑换已确认，点数扣掉了');
+        if (MY.ding) MY.ding();
+        MY.render();
+      },
+      'open-week': function () {
+        if (MY.views.mainline) MY.views.mainline.tab = 'week';
+        MY.go('mainline');
       }
     }
   };

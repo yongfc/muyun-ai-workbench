@@ -141,6 +141,7 @@
       dirty = true;
     }
     var today = todayStamp();
+    if (MY.yuanliEnsure && MY.yuanliEnsure(s)) dirty = true;
     if (s.lastDate !== today) {
       if (!s.dayArchive || typeof s.dayArchive !== 'object' || Array.isArray(s.dayArchive)) s.dayArchive = {};
       var archiveKey = s.lastDate || 'earlier';
@@ -148,9 +149,19 @@
         s.dayArchive[archiveKey] = {
           tasks: (s.tasks && typeof s.tasks === 'object' && !Array.isArray(s.tasks)) ? s.tasks : {},
           feast: Array.isArray(s.feast) ? s.feast.slice() : [],
-          confirmed: !!s.confirmed
+          confirmed: !!s.confirmed,
+          yuanliPointsToday: s.yuanliPointsToday || 0,
+          videoClipsToday: s.videoClipsToday || 0,
+          taskQuality: s.taskQuality || {},
+          taskEarnType: s.taskEarnType || {},
+          taskAttr: s.taskAttr || {}
         };
       }
+      s.yuanliPointsToday = 0;
+      s.videoClipsToday = 0;
+      s.taskQuality = {};
+      s.taskEarnType = {};
+      s.taskAttr = {};
       if (!Array.isArray(s.logs)) s.logs = [];
       s.tasks = {};
       s.feast = [];
@@ -248,12 +259,13 @@
   }
   MY.todayNote = todayNote;
 
-  function completeTask(id) {
+  function completeTask(id, quality) {
     var task = MY.taskById(id);
     if (!task) return { ok: false };
     if (!MY.state.tasks || typeof MY.state.tasks !== 'object' || Array.isArray(MY.state.tasks)) MY.state.tasks = {};
     if (MY.state.tasks[id]) return { ok: false, already: true, task: task };
     MY.state.tasks[id] = true;
+    var gained = MY.yuanliApplyTask ? MY.yuanliApplyTask(MY.state, id, quality) : null;
     MY.state.coins = coins() + task.reward;
     addLog('完成「' + task.name + '」(' + task.dish + ') +' + task.reward + '阳光');
     var levels = 0;
@@ -275,7 +287,7 @@
       if (note.done.indexOf(id) < 0) note.done.push(id);
     }
     save();
-    return { ok: true, task: task, yl: map ? map[0] : null, levels: levels };
+    return { ok: true, task: task, yl: map ? map[0] : null, levels: levels, yuanli: gained };
   }
   MY.completeTask = completeTask;
 
