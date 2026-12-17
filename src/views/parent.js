@@ -15,16 +15,6 @@
       }).join('、'));
     }
     if (!MY.gushi.todayDone()) items.push('晨读今天还没打卡');
-    var owned = Array.isArray(MY.state.ownedPets) ? MY.state.ownedPets : [];
-    if (!owned.length) items.push('乐园还没有领养小伙伴');
-    owned.forEach(function (id) {
-      var pd = MY.getPetData(id);
-      var pet = MY.petById(id);
-      if (pd.hunger < 30) items.push((pet ? pet.name : '宠物') + ' 有点饿');
-    });
-    var lawn = Array.isArray(MY.state.lawn) ? MY.state.lawn : [];
-    var planted = lawn.some(function (c) { return !!c; });
-    if (!planted) items.push('花园还是空的');
     var w = MY.state.system && MY.state.system.workflow;
     if (w && !w.done && MY.WF_STEPS[w.step]) items.push('难题五步停在「' + MY.WF_STEPS[w.step].n + '」');
     if (!items.length) items.push('今天没有卡住的地方，元力满满');

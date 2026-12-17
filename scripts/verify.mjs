@@ -228,7 +228,8 @@ async function main() {
       hidden: document.getElementById('tabbar').hidden
     };
   });
-  check('tabs', home.tabs.join(',') === '今日,晨读,乐园,主线', home.tabs.join(','));
+  check('tabs', home.tabs.join(',') === '今日,晨读,主线', home.tabs.join(','));
+  check('no park', home.text.indexOf('萌宠乐园') < 0 && home.text.indexOf('还没选小伙伴') < 0);
   check('today copy', home.text.indexOf('人生设计师') >= 0 && home.text.indexOf('开始大餐') >= 0 && home.text.indexOf('四年级16班') >= 0 && home.text.indexOf('示例课表') < 0);
   const table = await page.evaluate(function () {
     function day(n) {
@@ -337,37 +338,6 @@ async function main() {
   check('quiz moved', quizText.indexOf('补上被挖掉的字') >= 0 || quizText.indexOf('下一句') >= 0 || quizText.indexOf('上一句') >= 0 || quizText.indexOf('哪一首') >= 0 || quizText.indexOf('作者') >= 0 || quizText.indexOf('这一句是') >= 0 || quizText.indexOf('斩获') >= 0);
   await fits(page, 'quiz');
 
-  await tap(page, '#tabbar [data-go=park]');
-  await fits(page, 'park');
-  await tap(page, '[data-act=shop][data-id=dog]');
-  await tap(page, '[data-act=panel][data-panel=garden]');
-  await tap(page, '[data-act=seed][data-i="0"]');
-  await tap(page, '[data-act=plant][data-i="3"]');
-  await tap(page, '[data-act=panel][data-panel=pet]');
-  await tap(page, '[data-act=feed]');
-  await page.screenshot({ path: path.join(shot, 'park.png') });
-  const park = await page.evaluate(function () {
-    const s = JSON.parse(localStorage.getItem('muyang_v6'));
-    return {
-      owned: s.ownedPets,
-      active: s.activePet,
-      hunger: s.petData.dog && s.petData.dog.hunger,
-      lawn: s.lawn && s.lawn[3],
-      coins: s.coins,
-      text: document.body.innerText
-    };
-  });
-  console.log('park', JSON.stringify({ owned: park.owned, hunger: park.hunger, lawn: park.lawn, coins: park.coins }));
-  check('adopted dog', park.active === 'dog' && park.owned.indexOf('dog') >= 0);
-  check('planted sunflower', park.lawn && park.lawn.type === 'sunflower');
-  check('fed', park.hunger === 100, String(park.hunger));
-  check('pet visible', park.text.indexOf('小汪') >= 0 && park.text.indexOf('向日葵') < 0);
-  await tap(page, '[data-act=panel][data-panel=garden]');
-  const gardenText = await page.evaluate(function () { return document.body.innerText; });
-  check('garden names', gardenText.indexOf('向日葵') >= 0 && gardenText.indexOf('坚果') >= 0 && gardenText.indexOf('樱桃') >= 0);
-  await fits(page, 'garden');
-  await page.screenshot({ path: path.join(shot, 'garden.png') });
-
   await tap(page, '#tabbar [data-go=mainline]');
   const mainText = await page.evaluate(function () { return document.body.innerText; });
   check('mainline', mainText.indexOf('我要设计我自己的人生') >= 0 && mainText.indexOf('先做完，再玩') < 0);
@@ -407,6 +377,8 @@ async function main() {
 
   const archive = await page.evaluate(function () {
     window.MY.state.mysteryBox = { keep: 'yes', n: 7 };
+    if (!window.MY.state.petData || typeof window.MY.state.petData !== 'object') window.MY.state.petData = {};
+    if (!window.MY.state.petData.dog) window.MY.state.petData.dog = {};
     window.MY.state.petData.dog.handNote = '别删';
     window.MY.save();
     var g = JSON.parse(localStorage.getItem('gushi337_v2'));

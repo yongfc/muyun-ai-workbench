@@ -100,8 +100,6 @@
       var gs = MY.gushi.stats();
       var deckPoem = gs.deck && gs.deck.length ? MY.gushi.poem(gs.deck[0]) : poem;
       var classes = MY.todayClasses(now);
-      var pet = MY.petById(MY.state.activePet);
-      var petLevel = pet ? MY.getPetData(pet.id).level : 1;
       var html = '<div class="studio">';
 
       html += '<section class="studio-id">';
@@ -138,8 +136,6 @@
       html += '<section class="side-card mini">';
       html += '<p><b>晨读</b> ' + (gs.todayDone ? '今天已复习' : '今天先背《' + MY.esc(deckPoem ? deckPoem.title : '') + '》') + '</p>';
       html += '<p class="poem-bit">' + MY.esc(poem.lines[0] || '') + ' <span>—— ' + MY.esc(poem.title) + '</span></p>';
-      html += '<p class="pet-bit">' + (pet ? MY.petSVG(pet.id, petLevel) : MY.petSVG('panda', 1));
-      html += '<span>' + (pet ? MY.esc(pet.name) + ' 在旁边' : '还没选小伙伴') + '</span></p>';
       html += '</section>';
       if (reviewDue(now)) {
         html += '<section class="side-card review"><p>周六复盘到点了</p><button type="button" class="text-btn" data-act="open-review">去签字</button></section>';
