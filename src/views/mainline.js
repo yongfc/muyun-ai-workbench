@@ -57,10 +57,12 @@
       if (this.tab === 'week' && MY.views.week && MY.views.week.mount) MY.views.week.mount();
     },
     render: function () {
+      var soundOn = MY.state.system.sound !== false;
       var html = '<div class="seg wrap-seg">';
       TABS.forEach(function (t) {
         html += '<button type="button" class="' + (view.tab === t[0] ? 'on' : '') + '" data-act="tab" data-tab="' + t[0] + '">' + t[1] + '</button>';
       });
+      html += '<button type="button" class="link-quiet seg-sound" data-act="sound-toggle">' + (soundOn ? '音效：开' : '音效：关') + '</button>';
       html += '</div><div class="stage stage-' + this.tab + '">';
       if (this.tab === 'rules') html += rulesHtml();
       else if (this.tab === 'workflow') html += wfHtml();
@@ -70,8 +72,6 @@
       else if (this.tab === 'radar') html += radarHtml();
       else html += mainHtml();
       html += '</div>';
-      var soundOn = MY.state.system.sound !== false;
-      html += '<button type="button" class="link-quiet" data-act="sound-toggle">' + (soundOn ? '音效：开' : '音效：关') + '</button>';
       return html;
     }
   };
